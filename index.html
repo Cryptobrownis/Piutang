@@ -1,1566 +1,878 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#101820">
-<title>KOPERASI CHECK</title>
-
+<title>KOPERASI CHECK — Database Edition</title>
 <style>
-:root {
- --bg:#101820;
- --panel:#1b2a35;
- --panel2:#243744;
- --ink:#edf4e8;
- --muted:#a9bbb8;
- --lime:#c6f36b;
- --yellow:#ffd166;
- --red:#ff7272;
- --blue:#79c8ff;
- --line:#3b5260;
- --shadow:#091117;
-}
-
-* {box-sizing:border-box}
-
-body {
- margin:0;
- background:var(--bg);
- color:var(--ink);
- font-family:"Courier New",monospace;
- font-size:14px;
-}
-
-button,input,select {font:inherit}
-
-button {
- cursor:pointer;
- border:2px solid var(--line);
- background:var(--panel2);
- color:var(--ink);
- padding:10px 12px;
- box-shadow:3px 3px 0 var(--shadow);
- font-weight:bold;
-}
-
-button:hover {
- border-color:var(--lime);
- transform:translate(-1px,-1px);
-}
-
-button:disabled {
- opacity:.4;
- cursor:not-allowed;
-}
-
-.shell {
- max-width:1180px;
- margin:auto;
- padding:14px;
-}
-
-.top {
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:12px;
- flex-wrap:wrap;
- border:3px solid var(--line);
- background:var(--panel);
- padding:12px;
- box-shadow:5px 5px 0 var(--shadow);
-}
-
-.brand {
- font-size:clamp(18px,3vw,27px);
- font-weight:900;
- color:var(--lime);
- letter-spacing:2px;
-}
-
-.sub {
- color:var(--muted);
- font-size:11px;
- margin-top:4px;
-}
-
-.stats {
- display:flex;
- gap:8px;
- flex-wrap:wrap;
-}
-
-.stat {
- background:#0e171e;
- border:2px solid var(--line);
- padding:7px 10px;
- min-width:88px;
-}
-
-.stat small {
- display:block;
- color:var(--muted);
- font-size:10px;
-}
-
-.stat b {
- font-size:16px;
- color:var(--lime);
-}
-
-.nav {
- display:flex;
- gap:8px;
- flex-wrap:wrap;
- margin:14px 0;
-}
-
-.nav button.active {
- background:var(--lime);
- color:#17211b;
- border-color:var(--lime);
-}
-
-.layout {
- display:grid;
- grid-template-columns:minmax(0,1.65fr) minmax(260px,.85fr);
- gap:14px;
-}
-
-.panel {
- border:3px solid var(--line);
- background:var(--panel);
- padding:14px;
- box-shadow:4px 4px 0 var(--shadow);
- min-width:0;
-}
-
-.panel h2,.panel h3 {
- margin:0 0 12px;
- color:var(--lime);
-}
-
-.muted {color:var(--muted)}
-.tiny {font-size:11px}
-
-.row {
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:10px;
- flex-wrap:wrap;
-}
-
-.tag {
- display:inline-block;
- padding:4px 7px;
- border:1px solid var(--line);
- font-size:10px;
- color:var(--blue);
- background:#101b23;
-}
-
-.tag.good {color:var(--lime)}
-.tag.warn {color:var(--yellow)}
-.tag.bad {color:var(--red)}
-
-.person {
- display:flex;
- gap:12px;
- align-items:center;
- padding:12px;
- background:#111d25;
- border:2px solid var(--line);
- margin-bottom:12px;
-}
-
-.avatar {
- width:64px;
- height:64px;
- display:grid;
- place-items:center;
- font-size:34px;
- background:#344b57;
- border:3px solid #6c8791;
- flex-shrink:0;
-}
-
-.person h3 {
- margin:0 0 5px;
- color:var(--ink);
-}
-
-.docs {
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:9px;
-}
-
-.doc {
- background:#e8e2c9;
- color:#1b292d;
- padding:11px;
- border:3px solid #9e987e;
- min-height:125px;
- position:relative;
- box-shadow:3px 3px 0 #080e12;
-}
-
-.doc h4 {
- font-size:12px;
- margin:0 0 8px;
- border-bottom:2px dashed #9e987e;
- padding-bottom:5px;
-}
-
-.doc p {
- font-size:11px;
- margin:4px 0;
- line-height:1.35;
-}
-
-.doc .stamp {
- position:absolute;
- right:7px;
- top:7px;
- border:2px solid #a44;
- padding:3px;
- color:#a44;
- font-weight:bold;
- font-size:9px;
- transform:rotate(7deg);
-}
-
-.doc-actions {
- display:flex;
- gap:6px;
- margin-top:9px;
- flex-wrap:wrap;
-}
-
-.doc-actions button {
- font-size:10px;
- padding:6px;
- background:#263944;
-}
-
-.doc-actions button.selected {
- background:var(--lime);
- color:#142018;
- border-color:var(--lime);
-}
-
-.checks {
- display:grid;
- gap:8px;
-}
-
-.check {
- display:flex;
- gap:8px;
- align-items:flex-start;
- background:#111d25;
- padding:9px;
- border:1px solid var(--line);
- font-size:12px;
-}
-
-.check input {
- accent-color:#c6f36b;
- margin-top:2px;
- transform:scale(1.2);
-}
-
-.fieldgrid {
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:8px;
-}
-
-.field {
- background:#111d25;
- border:1px solid var(--line);
- padding:9px;
-}
-
-.field label {
- display:block;
- color:var(--muted);
- font-size:10px;
- margin-bottom:5px;
-}
-
-.field strong {
- font-size:13px;
- overflow-wrap:anywhere;
-}
-
-.actions {
- display:grid;
- grid-template-columns:repeat(3,1fr);
- gap:8px;
- margin-top:13px;
-}
-
-.actions button {min-height:52px}
-
-.approve {border-color:#6d9b45}
-.hold {border-color:#a98537}
-.reject {border-color:#a44}
-
-.notice {
- padding:10px;
- border-left:4px solid var(--yellow);
- background:#302a1b;
- color:#ffe5a2;
- font-size:12px;
- line-height:1.5;
- margin:10px 0;
-}
-
-.notice.good {
- border-color:var(--lime);
- background:#1e3020;
- color:#d8ffae;
-}
-
-.notice.bad {
- border-color:var(--red);
- background:#351f24;
- color:#ffc4c4;
-}
-
-.log {
- max-height:260px;
- overflow:auto;
- display:grid;
- gap:7px;
-}
-
-.logitem {
- padding:8px;
- background:#111d25;
- border-left:3px solid var(--line);
- font-size:11px;
- line-height:1.5;
-}
-
-.logitem.good {border-color:var(--lime)}
-.logitem.bad {border-color:var(--red)}
-
-.progress {
- height:10px;
- background:#0d161d;
- border:1px solid var(--line);
- margin:8px 0;
-}
-
-.progress span {
- display:block;
- height:100%;
- background:var(--lime);
-}
-
-.screen {display:none}
-.screen.active {display:block}
-
-.center {text-align:center}
-
-.big {
- font-size:clamp(28px,6vw,52px);
- color:var(--lime);
- font-weight:900;
-}
-
-.hero {
- padding:30px 15px;
- text-align:center;
- background:linear-gradient(135deg,#1b2b35,#263e45);
- border:3px solid var(--line);
-}
-
-.menu-grid {
- display:grid;
- grid-template-columns:repeat(3,1fr);
- gap:10px;
- margin-top:15px;
-}
-
-.menu-card {
- padding:14px;
- background:#111d25;
- border:2px solid var(--line);
-}
-
-.menu-card b {
- display:block;
- color:var(--lime);
- font-size:20px;
- margin-bottom:5px;
-}
-
-input[type=text],
-input[type=number],
-select {
- width:100%;
- background:#0e171e;
- color:var(--ink);
- border:2px solid var(--line);
- padding:9px;
-}
-
-.toast {
- position:fixed;
- bottom:16px;
- left:50%;
- transform:translateX(-50%);
- background:var(--lime);
- color:#142018;
- padding:10px 15px;
- font-weight:bold;
- box-shadow:4px 4px 0 #000;
- z-index:5;
- display:none;
- max-width:90%;
- text-align:center;
-}
-
-.modal {
- position:fixed;
- inset:0;
- background:#000b;
- display:none;
- place-items:center;
- padding:16px;
- z-index:10;
-}
-
-.modalbox {
- max-width:540px;
- width:100%;
- background:var(--panel);
- border:3px solid var(--lime);
- padding:18px;
- box-shadow:7px 7px 0 #000;
-}
-
-footer {
- text-align:center;
- color:#6f858b;
- font-size:10px;
- padding:22px;
-}
-
-@media(max-width:800px) {
- .layout {grid-template-columns:1fr}
- .menu-grid {grid-template-columns:1fr}
- .stats {width:100%}
- .stat {flex:1}
- .actions {grid-template-columns:1fr}
- .docs {grid-template-columns:1fr}
- .shell {padding:9px}
- .panel {padding:11px}
+:root{--bg:#101820;--panel:#1b2a35;--panel2:#243744;--ink:#edf4e8;--muted:#a9bbb8;--lime:#c6f36b;--yellow:#ffd166;--red:#ff7272;--blue:#79c8ff;--line:#3b5260;--shadow:#091117}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px "Courier New",monospace}
+button,input,select{font:inherit}
+button{cursor:pointer;border:2px solid var(--line);background:var(--panel2);color:var(--ink);padding:12px;min-height:44px;font-weight:bold;box-shadow:3px 3px 0 var(--shadow);border-radius:4px}
+button:active{transform:translate(1px,1px);box-shadow:1px 1px 0 var(--shadow)}
+button:disabled{opacity:.4;cursor:not-allowed}
+input,select{width:100%;min-height:44px;background:#0e171e;color:var(--ink);border:2px solid var(--line);padding:10px;border-radius:4px}
+label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+.shell{max-width:1100px;margin:auto;padding:12px;padding-bottom:28px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--panel);border:3px solid var(--line);padding:12px;box-shadow:4px 4px 0 var(--shadow)}
+.brand{font-size:clamp(19px,4vw,27px);font-weight:900;letter-spacing:2px;color:var(--lime)}
+.sub{font-size:10px;color:var(--muted);margin-top:4px}
+.stats{display:flex;gap:6px;flex-wrap:wrap}
+.stat{background:#0e171e;border:1px solid var(--line);padding:7px 9px;min-width:76px}
+.stat small{display:block;color:var(--muted);font-size:9px}
+.stat b{color:var(--lime);font-size:14px}
+nav{display:flex;gap:7px;overflow-x:auto;padding:13px 2px;scrollbar-width:thin}
+nav button{white-space:nowrap;min-height:40px;padding:9px 12px;font-size:11px}
+nav button.active{background:var(--lime);color:#17211b;border-color:var(--lime)}
+.screen{display:none}
+.screen.active{display:block}
+.panel{background:var(--panel);border:2px solid var(--line);padding:14px;margin-bottom:12px;box-shadow:3px 3px 0 var(--shadow);min-width:0}
+.panel h2,.panel h3{color:var(--lime);margin:0 0 12px}
+.muted{color:var(--muted)}
+.tiny{font-size:11px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cols{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}
+.field{margin-bottom:10px}
+.tag{display:inline-block;padding:4px 7px;border:1px solid var(--line);font-size:10px;color:var(--blue)}
+.tag.good{color:var(--lime);border-color:#668b45}
+.tag.warn{color:var(--yellow);border-color:#94752e}
+.tag.bad{color:var(--red);border-color:#934c4c}
+.hero{background:linear-gradient(135deg,#1b2b35,#263e45);border:2px solid var(--line);padding:24px 15px;text-align:center}
+.hero .big{font-size:clamp(27px,7vw,46px);font-weight:900;color:var(--lime)}
+.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
+.menu button{min-height:86px;text-align:left}
+.menu strong{display:block;color:var(--lime);margin-bottom:6px}
+.result{background:#111d25;border:2px solid var(--line);padding:12px;margin-top:12px}
+.result h3{margin:0 0 8px}
+.data{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.data div{background:#0e171e;border:1px solid var(--line);padding:9px;min-width:0}
+.data small{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}
+.data b{font-size:12px;overflow-wrap:anywhere}
+.notice{padding:10px;border-left:4px solid var(--yellow);background:#302a1b;color:#ffe5a2;font-size:12px;line-height:1.5;margin:10px 0}
+.notice.good{border-color:var(--lime);background:#1e3020;color:#d8ffae}
+.notice.bad{border-color:var(--red);background:#351f24;color:#ffc4c4}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.actions button{flex:1}
+.primary{border-color:#769c4b}
+.danger{border-color:#a44}
+.secondary{border-color:#a98537}
+.list{display:grid;gap:7px}
+.listitem{background:#111d25;border:1px solid var(--line);padding:10px;font-size:12px}
+.listitem b{color:var(--lime)}
+table{width:100%;border-collapse:collapse;font-size:11px}
+td,th{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--muted)}
+.hidden{display:none!important}
+.toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:var(--lime);color:#17211b;padding:12px 16px;font-weight:bold;z-index:20;display:none;max-width:92%;text-align:center;box-shadow:4px 4px #000}
+.modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:16px;z-index:15}
+.modalbox{max-width:460px;width:100%;background:var(--panel);border:2px solid var(--lime);padding:18px}
+footer{text-align:center;color:#71858b;font-size:10px;padding:18px}
+@media(max-width:720px){
+ .shell{padding:8px}
+ .cols{grid-template-columns:1fr}
+ .menu{grid-template-columns:1fr}
+ .menu button{min-height:60px}
+ .stats{width:100%}
+ .stat{flex:1}
+ .grid{grid-template-columns:1fr}
+ .panel{padding:11px}
+ nav{margin:0 -2px 5px}
+ button{font-size:12px}
+ .data{grid-template-columns:1fr 1fr}
 }
 </style>
 </head>
-
 <body>
 <div class="shell">
 
-<header class="top">
+<header>
  <div>
   <div class="brand">▣ KOPERASI CHECK</div>
-  <div class="sub">
-   SIMULATOR PETUGAS VERIFIKASI • BUILD 1.0
-  </div>
+  <div class="sub">DATABASE ANGGOTA • SIMULATOR PETUGAS KOPERASI</div>
  </div>
-
  <div class="stats">
-  <div class="stat">
-   <small>HARI</small>
-   <b id="dayStat">1</b>
-  </div>
-  <div class="stat">
-   <small>KAS KOPERASI</small>
-   <b id="cashStat">Rp 25 jt</b>
-  </div>
-  <div class="stat">
-   <small>REPUTASI</small>
-   <b id="repStat">70</b>
-  </div>
-  <div class="stat">
-   <small>GAJI / SALDO</small>
-   <b id="walletStat">Rp 0</b>
-  </div>
+  <div class="stat"><small>HARI</small><b id="day">1</b></div>
+  <div class="stat"><small>KAS</small><b id="cash">Rp25 jt</b></div>
+  <div class="stat"><small>REPUTASI</small><b id="rep">70</b></div>
+  <div class="stat"><small>SALDO GAJI</small><b id="wallet">Rp0</b></div>
  </div>
 </header>
 
-<nav class="nav">
- <button class="active" data-screen="desk">MEJA KERJA</button>
- <button data-screen="dashboard">DASHBOARD</button>
- <button data-screen="rules">SOP & ATURAN</button>
- <button data-screen="upgrade">PENGEMBANGAN</button>
- <button data-screen="story">CERITA</button>
+<nav>
+ <button class="active" data-page="home">BERANDA</button>
+ <button data-page="lookup">CEK NIK</button>
+ <button data-page="register">DAFTAR ANGGOTA</button>
+ <button data-page="loan">PENGAJUAN</button>
+ <button data-page="database">DATABASE</button>
+ <button data-page="office">KANTOR</button>
 </nav>
 
-<section id="screen-start" class="screen active">
+<section id="page-home" class="screen active">
  <div class="hero">
   <div class="big">KOPERASI CHECK</div>
-
-  <p>
-   Periksa dokumen. Teliti angka.
-   Lindungi dana anggota.
-  </p>
-
-  <p class="muted">
-   Kamu baru diterima sebagai petugas verifikasi
-   Koperasi Sejahtera Bersama.
-  </p>
-
-  <button id="startBtn">
-   ▶ MULAI BERTUGAS
-  </button>
-
-  <div class="tiny muted" style="margin-top:12px">
-   Game simulasi fiktif. Semua identitas dan data
-   anggota dibuat secara acak.
-  </div>
+  <p>Sistem pencocokan identitas dan layanan anggota koperasi.</p>
+  <p class="muted tiny">Mulai dengan mencari NIK. Jika belum terdaftar, lakukan pendaftaran anggota baru.</p>
+  <button class="primary" onclick="go('lookup')">MULAI LAYANAN →</button>
  </div>
+ <div class="menu">
+  <button onclick="go('lookup')"><strong>01 / CEK NIK</strong>Cari data anggota dari database koperasi.</button>
+  <button onclick="go('register')"><strong>02 / PENDAFTARAN</strong>Daftarkan anggota baru ke sistem.</button>
+  <button onclick="go('loan')"><strong>03 / PINJAMAN</strong>Periksa tunggakan dan proses pengajuan.</button>
+ </div>
+ <div class="panel" style="margin-top:12px">
+  <h3>ARAHAN SUPERVISOR</h3>
+  <p class="muted">“Jangan langsung memproses pinjaman. Pastikan NIK ditemukan dan status keanggotaan aktif. Periksa juga riwayat angsuran.”</p>
+ </div>
+</section>
 
- <div class="menu-grid">
-  <div class="menu-card">
-   <b>01 / VERIFIKASI</b>
-   <span class="tiny">
-    Cocokkan data KTP, formulir, dan bukti pendukung.
-   </span>
+<section id="page-lookup" class="screen">
+ <div class="panel">
+  <h2>⌕ PENCARIAN DATA ANGGOTA</h2>
+  <p class="tiny muted">Masukkan NIK 16 digit untuk mencari data pada database simulasi.</p>
+  <div class="field">
+   <label>NOMOR INDUK KEPENDUDUKAN (NIK)</label>
+   <input id="searchNik" inputmode="numeric" maxlength="16" placeholder="Contoh: 3273011505900001">
   </div>
-
-  <div class="menu-card">
-   <b>02 / ANALISIS</b>
-   <span class="tiny">
-    Hitung kemampuan bayar dan periksa riwayat anggota.
-   </span>
+  <div class="actions">
+   <button class="primary" id="searchBtn">CARI DI DATABASE</button>
+   <button id="sampleBtn">ISI CONTOH</button>
   </div>
-
-  <div class="menu-card">
-   <b>03 / KARIER</b>
-   <span class="tiny">
-    Selesaikan hari kerja dan tingkatkan reputasi.
-   </span>
+  <div id="lookupResult"></div>
+ </div>
+ <div class="panel">
+  <h3>ALUR PENCARIAN</h3>
+  <div class="list">
+   <div class="listitem">1. NIK ditemukan → profil dan status anggota ditampilkan.</div>
+   <div class="listitem">2. Periksa status aktif, simpanan, pinjaman, dan tunggakan.</div>
+   <div class="listitem">3. NIK tidak ditemukan → arahkan pemohon ke pendaftaran anggota baru.</div>
   </div>
  </div>
 </section>
 
-<section id="screen-desk" class="screen">
- <div class="layout">
-
-  <main class="panel">
-
-   <div class="row">
-    <h2>▣ MEJA VERIFIKASI</h2>
-    <span class="tag" id="caseNo">KASUS 001</span>
+<section id="page-register" class="screen">
+ <div class="panel">
+  <h2>＋ PENDAFTARAN ANGGOTA BARU</h2>
+  <div class="notice">Gunakan data fiktif untuk bermain. Pendaftaran akan menyimpan anggota ke database lokal game.</div>
+  <form id="registerForm">
+   <div class="field">
+    <label>NIK (16 DIGIT)</label>
+    <input id="regNik" inputmode="numeric" maxlength="16" required pattern="[0-9]{16}" placeholder="Masukkan 16 digit NIK">
    </div>
-
-   <div class="row tiny muted" style="margin-bottom:10px">
-    <span id="caseType">Pengajuan pinjaman</span>
-    <span id="deadline">Antrean: 1 / 5</span>
+   <div class="field">
+    <label>NAMA LENGKAP</label>
+    <input id="regName" required maxlength="60" placeholder="Nama calon anggota">
    </div>
-
-   <div class="person">
-    <div class="avatar" id="avatar">👨🏽</div>
-    <div>
-     <h3 id="memberName">Nama Anggota</h3>
-     <div class="tiny muted" id="memberMeta">
-      ID Anggota • pekerjaan
-     </div>
-     <div style="margin-top:6px">
-      <span class="tag" id="memberStatus">
-       ANGGOTA BARU
-      </span>
-     </div>
+   <div class="grid">
+    <div class="field">
+     <label>TANGGAL LAHIR</label>
+     <input id="regBirth" type="date" required>
+    </div>
+    <div class="field">
+     <label>PEKERJAAN</label>
+     <select id="regJob">
+      <option>Karyawan swasta</option><option>Pedagang</option>
+      <option>Wiraswasta</option><option>Petani</option>
+      <option>Guru</option><option>Pengemudi</option><option>Lainnya</option>
+     </select>
     </div>
    </div>
-
-   <h3>Dokumen yang diserahkan</h3>
-   <div class="docs" id="docs"></div>
-
-   <h3 style="margin-top:16px">Data pengajuan</h3>
-   <div class="fieldgrid" id="loanFields"></div>
-
-   <div class="notice" id="hint">
-    Baca seluruh dokumen dan cocokkan data
-    sebelum mengambil keputusan.
+   <div class="field">
+    <label>ALAMAT</label>
+    <input id="regAddress" required maxlength="120" placeholder="Alamat domisili">
    </div>
-
-   <h3>Checklist pemeriksaan</h3>
-
-   <div class="checks" id="checks">
-    <label class="check">
-     <input type="checkbox" class="audit">
-     Nama dan nomor identitas konsisten
-    </label>
-
-    <label class="check">
-     <input type="checkbox" class="audit">
-     Alamat dan data anggota sesuai
-    </label>
-
-    <label class="check">
-     <input type="checkbox" class="audit">
-     Penghasilan mendukung cicilan
-    </label>
-
-    <label class="check">
-     <input type="checkbox" class="audit">
-     Riwayat pinjaman diperiksa
-    </label>
-
-    <label class="check">
-     <input type="checkbox" class="audit">
-     Dokumen pendukung lengkap
-    </label>
+   <div class="grid">
+    <div class="field">
+     <label>NOMOR TELEPON</label>
+     <input id="regPhone" inputmode="tel" required placeholder="08xxxxxxxxxx">
+    </div>
+    <div class="field">
+     <label>PENGHASILAN BULANAN</label>
+     <input id="regIncome" type="number" min="0" required placeholder="Contoh: 4500000">
+    </div>
    </div>
+   <div class="field">
+    <label>SIMPANAN AWAL (MIN. Rp100.000)</label>
+    <input id="regSaving" type="number" min="100000" value="100000" required>
+   </div>
+   <button class="primary" type="submit" style="width:100%">DAFTARKAN ANGGOTA</button>
+  </form>
+  <div id="registerResult"></div>
+ </div>
+</section>
 
+<section id="page-loan" class="screen">
+ <div class="panel">
+  <h2>▤ VERIFIKASI PENGAJUAN PINJAMAN</h2>
+  <div class="field">
+   <label>NIK ANGGOTA</label>
+   <input id="loanNik" inputmode="numeric" maxlength="16" placeholder="Cari anggota berdasarkan NIK">
+  </div>
+  <button class="primary" id="loanCheck">PERIKSA KEANGGOTAAN</button>
+  <div id="loanMember"></div>
+  <div id="loanFormWrap" class="hidden">
+   <hr style="border-color:var(--line);margin:16px 0">
+   <h3>FORM PENGAJUAN</h3>
+   <div class="grid">
+    <div class="field">
+     <label>JUMLAH PINJAMAN</label>
+     <input id="loanAmount" type="number" min="100000" value="1000000">
+    </div>
+    <div class="field">
+     <label>TENOR</label>
+     <select id="loanMonths">
+      <option value="3">3 Bulan</option>
+      <option value="6">6 Bulan</option>
+      <option value="12" selected>12 Bulan</option>
+      <option value="18">18 Bulan</option>
+      <option value="24">24 Bulan</option>
+     </select>
+    </div>
+   </div>
+   <div id="loanAnalysis" class="notice"></div>
+   <p class="tiny muted">Tentukan keputusan berdasarkan informasi anggota dan kemampuan membayar.</p>
    <div class="actions">
-    <button class="approve" id="approveBtn">
-     ✓ SETUJUI
-    </button>
-
-    <button class="hold" id="holdBtn">
-     ◷ TUNDA / MINTA DATA
-    </button>
-
-    <button class="reject" id="rejectBtn">
-     ✕ TOLAK
-    </button>
-   </div>
-
-   <div class="tiny muted" style="margin-top:9px">
-    Keputusan dinilai berdasarkan kecocokan dokumen,
-    kemampuan bayar, dan kebijakan simulasi.
-   </div>
-
-  </main>
-
-  <aside>
-
-   <div class="panel">
-    <h3>▤ RINGKASAN HARI INI</h3>
-
-    <div class="row">
-     <span class="muted tiny">Kasus selesai</span>
-     <b id="doneCount">0 / 5</b>
-    </div>
-
-    <div class="progress">
-     <span id="dayProgress" style="width:0%"></span>
-    </div>
-
-    <div class="row">
-     <span class="muted tiny">Akurasi</span>
-     <b id="accuracy">—</b>
-    </div>
-
-    <div class="row">
-     <span class="muted tiny">Pendapatan hari ini</span>
-     <b id="earned">Rp 0</b>
-    </div>
-
-    <div class="notice" style="margin-top:12px">
-     Jangan menyetujui hanya karena pemohon terlihat
-     meyakinkan. Periksa data dan kemampuan membayar.
-    </div>
-   </div>
-
-   <div class="panel" style="margin-top:14px">
-    <h3>▣ CATATAN KASUS</h3>
-    <div class="log" id="caseLog">
-     <div class="muted tiny">Belum ada keputusan.</div>
-    </div>
-   </div>
-
-   <div class="panel" style="margin-top:14px">
-    <h3>☎ SUPERVISOR</h3>
-    <p class="tiny muted" id="supervisorText">
-     Selamat bertugas. Ikuti SOP.
-    </p>
-    <button id="supervisorBtn">
-     MINTA PETUNJUK
-    </button>
-   </div>
-
-  </aside>
- </div>
-</section>
-
-<section id="screen-dashboard" class="screen">
- <div class="panel">
-  <h2>▦ DASHBOARD KOPERASI</h2>
-
-  <div class="menu-grid">
-   <div class="menu-card">
-    <span class="tiny muted">TOTAL KAS</span>
-    <b id="dashCash">Rp 25.000.000</b>
-    <span class="tiny">Dana operasional simulasi</span>
-   </div>
-
-   <div class="menu-card">
-    <span class="tiny muted">REPUTASI</span>
-    <b id="dashRep">70 / 100</b>
-    <span class="tiny">Kepercayaan anggota</span>
-   </div>
-
-   <div class="menu-card">
-    <span class="tiny muted">ANGGOTA DILAYANI</span>
-    <b id="dashMembers">0</b>
-    <span class="tiny">Total kasus diproses</span>
+    <button class="primary" id="approveLoan">SETUJUI</button>
+    <button class="secondary" id="holdLoan">TUNDA</button>
+    <button class="danger" id="rejectLoan">TOLAK</button>
    </div>
   </div>
-
-  <h3 style="margin-top:20px">Rekap kinerja</h3>
-  <div id="dashHistory" class="log"></div>
  </div>
 </section>
 
-<section id="screen-rules" class="screen">
+<section id="page-database" class="screen">
  <div class="panel">
-  <h2>▤ SOP VERIFIKASI KOPERASI</h2>
-
-  <p class="muted">
-   Aturan ini adalah pedoman simulasi permainan,
-   bukan kebijakan pinjaman nyata.
-  </p>
-
-  <h3>1. Identitas</h3>
-  <ul>
-   <li>Nama dan nomor identitas harus cocok.</li>
-   <li>Nomor anggota harus terdaftar.</li>
-   <li>Perbedaan data penting perlu klarifikasi.</li>
-  </ul>
-
-  <h3>2. Kemampuan membayar</h3>
-  <ul>
-   <li>Rasio cicilan maksimal 30% untuk kategori aman.</li>
-   <li>Rasio 30–40% perlu analisis tambahan.</li>
-   <li>Di atas 40% tidak memenuhi standar simulasi.</li>
-  </ul>
-
-  <h3>3. Riwayat pinjaman</h3>
-  <ul>
-   <li>Tunggakan aktif perlu penyelesaian.</li>
-   <li>Riwayat lancar menjadi faktor positif.</li>
-  </ul>
-
-  <h3>4. Keputusan</h3>
-  <ul>
-   <li><b>Setujui:</b> data konsisten dan kemampuan bayar memenuhi aturan.</li>
-   <li><b>Tunda:</b> informasi kurang atau perlu klarifikasi.</li>
-   <li><b>Tolak:</b> ada ketidaksesuaian serius atau tidak memenuhi kriteria.</li>
-  </ul>
- </div>
-</section>
-
-<section id="screen-upgrade" class="screen">
- <div class="panel">
-  <h2>⬆ PENGEMBANGAN KANTOR</h2>
-  <p class="muted">
-   Gunakan bonus kinerja untuk meningkatkan fasilitas.
-  </p>
-  <div id="upgradeList" class="menu-grid"></div>
- </div>
-</section>
-
-<section id="screen-story" class="screen">
- <div class="panel">
-  <h2>▣ CERITA PERJALANANMU</h2>
-
-  <div class="hero" style="text-align:left">
-   <div class="tag good" id="rankTag">
-    PETUGAS ADMINISTRASI
-   </div>
-   <h2 id="storyTitle">Hari Pertama</h2>
-   <p id="storyText">
-    Kamu memulai pekerjaan di Koperasi Sejahtera Bersama.
-   </p>
+  <div class="row">
+   <h2>▦ DATABASE ANGGOTA</h2>
+   <span class="tag good" id="memberCount">0 ANGGOTA</span>
   </div>
-
-  <h3 style="margin-top:18px">Target karier</h3>
-  <div id="careerList"></div>
+  <div class="field">
+   <label>CARI NAMA / NIK / ID ANGGOTA</label>
+   <input id="dbFilter" placeholder="Ketik untuk mencari...">
+  </div>
+  <div style="overflow-x:auto">
+   <table>
+    <thead>
+     <tr><th>ID</th><th>NAMA</th><th>NIK</th><th>STATUS</th><th>TUNGGAKAN</th></tr>
+    </thead>
+    <tbody id="dbRows"></tbody>
+   </table>
+  </div>
+  <div id="dbDetail"></div>
  </div>
 </section>
 
-<footer>
- KOPERASI CHECK • SIMULASI FIKTIF
-</footer>
+<section id="page-office" class="screen">
+ <div class="panel">
+  <h2>▣ KANTOR KOPERASI</h2>
+  <div class="data">
+   <div><small>KAS KOPERASI</small><b id="officeCash">Rp0</b></div>
+   <div><small>REPUTASI PETUGAS</small><b id="officeRep">0</b></div>
+   <div><small>TOTAL ANGGOTA</small><b id="officeMembers">0</b></div>
+   <div><small>TOTAL PENGAJUAN</small><b id="officeLoans">0</b></div>
+  </div>
+ </div>
+ <div class="panel">
+  <h3>RIWAYAT AKTIVITAS</h3>
+  <div id="activity" class="list"></div>
+ </div>
+ <div class="panel">
+  <h3>PENGELOLAAN GAME</h3>
+  <p class="tiny muted">Reset akan menghapus seluruh progres yang tersimpan di browser ini.</p>
+  <button class="danger" id="resetBtn">RESET GAME</button>
+ </div>
+</section>
 
-</div>
-
-<div class="toast" id="toast"></div>
-
-<div class="modal" id="modal">
+<div id="toast" class="toast"></div>
+<div id="modal" class="modal">
  <div class="modalbox">
-  <h2 id="modalTitle">Hari selesai</h2>
-  <div id="modalBody"></div>
-  <button id="modalBtn">LANJUTKAN</button>
+  <h2 id="modalTitle"></h2>
+  <p id="modalText"></p>
+  <button class="primary" style="width:100%" onclick="closeModal()">LANJUTKAN</button>
  </div>
 </div>
 
+<footer>KOPERASI CHECK • SIMULATOR GAME • DATABASE LOKAL</footer>
+</div>
 <script>
-(()=>{
-"use strict";
+const $ = id => document.getElementById(id);
+const digits = value => String(value || "").replace(/\D/g, "");
+const money = n => new Intl.NumberFormat("id-ID", {
+ style:"currency", currency:"IDR", maximumFractionDigits:0
+}).format(Number(n)||0);
 
-const $=id=>document.getElementById(id);
+let selectedLoanMember = null;
 
-const fmt=n=>"Rp "+Math.round(n).toLocaleString("id-ID");
-
-const names=[
-"Siti Rahmawati","Budi Santoso","Agus Pratama",
-"Dewi Lestari","Rudi Hartono","Nur Aisyah",
-"Fajar Nugroho","Maya Putri","Dedi Kurniawan",
-"Wulan Sari","Hendra Saputra","Rina Amelia",
-"Yusuf Maulana","Lina Marlina","Tono Wijaya"
+const seedMembers = [
+ {
+  nik:"3273011505900001",name:"Budi Santoso",
+  birth:"1990-05-15",job:"Karyawan swasta",
+  address:"Jakarta Selatan",phone:"081234567801",
+  income:6500000,saving:2500000,id:"KSP-0001",
+  status:"AKTIF",arrears:0,loanBalance:5000000,
+  installment:500000,loanHistory:"PINJAMAN AKTIF"
+ },
+ {
+  nik:"3273022202880002",name:"Siti Rahmawati",
+  birth:"1988-02-22",job:"Pedagang",
+  address:"Jakarta Timur",phone:"081234567802",
+  income:4500000,saving:1500000,id:"KSP-0002",
+  status:"AKTIF",arrears:750000,loanBalance:6500000,
+  installment:750000,loanHistory:"MEMILIKI TUNGGAKAN"
+ },
+ {
+  nik:"3273031001850003",name:"Agus Pratama",
+  birth:"1985-01-10",job:"Wiraswasta",
+  address:"Bekasi",phone:"081234567803",
+  income:8000000,saving:3500000,id:"KSP-0003",
+  status:"AKTIF",arrears:0,loanBalance:0,
+  installment:0,loanHistory:"BELUM PERNAH MEMINJAM"
+ },
+ {
+  nik:"3273040507950004",name:"Dewi Lestari",
+  birth:"1995-07-05",job:"Guru",
+  address:"Depok",phone:"081234567804",
+  income:4800000,saving:900000,id:"KSP-0004",
+  status:"NONAKTIF",arrears:0,loanBalance:0,
+  installment:0,loanHistory:"BELUM PERNAH MEMINJAM"
+ }
 ];
 
-const jobs=[
-"Pedagang sembako","Karyawan toko",
-"Penjahit rumahan","Pengemudi ojek",
-"Guru honorer","Pemilik warung",
-"Staf gudang","Petani",
-"Pegawai swasta","Penjual makanan"
-];
-
-const cities=[
-"Bandung","Bekasi","Bogor","Depok",
-"Semarang","Yogyakarta","Surabaya",
-"Tangerang","Malang","Solo"
-];
-
-const avatars=["👩🏽","👨🏽","👨🏻","👩🏻","👨🏾","👩🏾"];
-
-const state={
- started:false,
+let game = {
  day:1,
  cash:25000000,
  rep:70,
  wallet:0,
- total:0,
- correct:0,
- done:0,
- dayCases:5,
- queue:[],
- idx:0,
- history:[],
- upgrades:{
-  scanner:false,
-  training:false,
-  desk:false
- },
- case:null,
- rank:0,
- dayEarn:0
+ nextId:5,
+ members:seedMembers,
+ loans:[],
+ activity:[]
 };
 
-const ranks=[
-"Petugas Administrasi",
-"Petugas Verifikasi",
-"Analis Kredit",
-"Kepala Cabang",
-"Manajer Koperasi",
-"Direktur Koperasi"
-];
-
-const upgrades=[
- {
-  id:"scanner",
-  name:"Pemindai Dokumen",
-  cost:5000000,
-  desc:"Upgrade fasilitas pemeriksaan."
- },
- {
-  id:"training",
-  name:"Pelatihan Analisis",
-  cost:8000000,
-  desc:"Analisis kemampuan bayar lebih rinci."
- },
- {
-  id:"desk",
-  name:"Meja Layanan Tambahan",
-  cost:12000000,
-  desc:"Kapasitas harian bertambah satu kasus."
- }
-];
-
-function toast(t){
- $("toast").textContent=t;
- $("toast").style.display="block";
-
- setTimeout(()=>{
-  $("toast").style.display="none";
- },2200);
-}
-
-function save(){
+function persist(){
  try{
-  localStorage.setItem(
-   "koperasiCheckSave",
-   JSON.stringify(state)
-  );
+  localStorage.setItem("koperasiCheckDB",JSON.stringify(game));
  }catch(e){}
 }
 
 function load(){
  try{
-  const s=JSON.parse(
-   localStorage.getItem("koperasiCheckSave")
-  );
-
-  if(s&&s.day){
-   Object.assign(state,s);
+  const raw=localStorage.getItem("koperasiCheckDB");
+  if(raw){
+   const d=JSON.parse(raw);
+   if(d && Array.isArray(d.members)){
+    game={...game,...d};
+   }
   }
  }catch(e){}
 }
 
-function showScreen(name){
- document.querySelectorAll(".screen")
- .forEach(x=>x.classList.remove("active"));
+function notify(msg){
+ $("toast").textContent=msg;
+ $("toast").style.display="block";
+ clearTimeout(notify.timer);
+ notify.timer=setTimeout(()=>{
+  $("toast").style.display="none";
+ },2400);
+}
 
- $("screen-"+name).classList.add("active");
+function modal(title,text){
+ $("modalTitle").textContent=title;
+ $("modalText").textContent=text;
+ $("modal").style.display="grid";
+}
 
- document.querySelectorAll(".nav button")
- .forEach(b=>{
-  b.classList.toggle(
-   "active",
-   b.dataset.screen===name
-  );
+function closeModal(){
+ $("modal").style.display="none";
+}
+
+function go(page){
+ document.querySelectorAll(".screen").forEach(x=>{
+  x.classList.remove("active");
  });
+
+ $("page-"+page).classList.add("active");
+
+ document.querySelectorAll("nav button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===page);
+ });
+
+ if(page==="database") renderDatabase();
+ if(page==="office") renderOffice();
+
+ renderStats();
 }
 
-function rand(a){
- return a[Math.floor(Math.random()*a.length)];
+window.go=go;
+window.closeModal=closeModal;
+
+function renderStats(){
+ $("day").textContent=game.day;
+ $("cash").textContent=shortMoney(game.cash);
+ $("rep").textContent=game.rep;
+ $("wallet").textContent=shortMoney(game.wallet);
 }
 
-function money(min,max,step=100000){
- return Math.round(
-  (min+Math.random()*(max-min))/step
- )*step;
+function shortMoney(n){
+ return n>=1000000
+  ?"Rp"+(n/1000000).toFixed(1).replace(".",",")+"jt"
+  :money(n);
 }
 
-function makeCase(i){
-
- const n=rand(names);
- const job=rand(jobs);
- const city=rand(cities);
-
- const id=String(
-  Math.floor(
-   1000000000000000+
-   Math.random()*8999999999999999
-  )
- );
-
- const member="KSB-"+Math.floor(
-  1000+Math.random()*8999
- );
-
- const income=money(2500000,9000000);
- const loan=money(3000000,18000000,500000);
- const months=rand([6,9,12,18,24]);
-
- const installment=Math.round(
-  loan/months*1.12
- );
-
- const issue=rand([
-  "clean","name","id","address",
-  "income","arrears","forged",
-  "overload","clean","clean"
- ]);
-
- const active=issue==="arrears";
- const fake=issue==="forged";
-
- const mismatch=[
-  "name","id","address"
- ].includes(issue);
-
- const formName=issue==="name"
-  ?rand(names.filter(x=>x!==n))
-  :n;
-
- const formId=issue==="id"
-  ?"32"+Math.floor(Math.random()*99999999999999)
-  :id;
-
- const ktpAddress=city+"; RT 03/RW 05";
-
- const formAddress=issue==="address"
-  ?rand(cities)+"; RT 03/RW 05"
-  :ktpAddress;
-
- const shownIncome=issue==="income"
-  ?income*.72
-  :income;
-
- const monthly=issue==="overload"
-  ?Math.round(income*.48)
-  :installment;
-
- return {
-  id:i+1,
-  name:n,
-  job,
-  city,
-  member,
-  identity:id,
-  formName,
-  formId,
-  ktpAddress,
-  formAddress,
-  income,
-  shownIncome,
-  loan,
-  months,
-  installment:monthly,
-  history:active
-   ?"TUNGGAKAN AKTIF"
-   :rand([
-    "LANCAR",
-    "LANCAR",
-    "PINJAMAN SELESAI",
-    "BELUM ADA RIWAYAT"
-   ]),
-  issue,
-  active,
-  fake,
-  mismatch,
-  avatar:rand(avatars),
-  status:rand([
-   "ANGGOTA AKTIF",
-   "ANGGOTA BARU",
-   "ANGGOTA AKTIF"
-  ])
- };
+function findMember(nik){
+ return game.members.find(m=>m.nik===digits(nik));
 }
 
-function expectedDecision(c){
-
- if(
-  c.fake||
-  c.issue==="id"||
-  c.issue==="name"
- )return "reject";
-
- if(
-  c.issue==="address"||
-  c.active||
-  c.issue==="income"
- )return "hold";
-
- if(c.issue==="overload")return "reject";
-
- return "approve";
+function escapeHtml(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
 }
 
-function startDay(){
+function memberCard(m){
+ const arrears=m.arrears>0;
 
- state.done=0;
- state.correct=0;
- state.dayEarn=0;
- state.idx=0;
+ return `
+ <div class="result">
+  <div class="row">
+   <h3>${escapeHtml(m.name)}</h3>
+   <span class="tag ${m.status==="AKTIF"?"good":"bad"}">${m.status}</span>
+  </div>
 
- state.dayCases=5+
- (state.upgrades.desk?1:0);
+  <div class="data">
+   <div><small>NIK</small><b>${escapeHtml(m.nik)}</b></div>
+   <div><small>ID ANGGOTA</small><b>${escapeHtml(m.id)}</b></div>
+   <div><small>PEKERJAAN</small><b>${escapeHtml(m.job)}</b></div>
+   <div><small>PENGHASILAN</small><b>${money(m.income)}/bulan</b></div>
+   <div><small>SIMPANAN</small><b>${money(m.saving)}</b></div>
+   <div><small>SISA PINJAMAN</small><b>${money(m.loanBalance)}</b></div>
+   <div><small>ANGSURAN / BULAN</small><b>${money(m.installment)}</b></div>
+   <div>
+    <small>TUNGGAKAN</small>
+    <b style="color:${arrears?"var(--red)":"var(--lime)"}">
+     ${money(m.arrears)}
+    </b>
+   </div>
+   <div><small>RIWAYAT</small><b>${escapeHtml(m.loanHistory)}</b></div>
+   <div><small>TELEPON</small><b>${escapeHtml(m.phone)}</b></div>
+  </div>
 
- state.queue=Array.from(
-  {length:state.dayCases},
-  (_,i)=>makeCase(i)
- );
-
- state.started=true;
-
- showScreen("desk");
- renderCase();
- renderAll();
- save();
+  <div class="notice ${arrears?"bad":"good"}">
+   ${arrears
+    ?"ANGGOTA MEMILIKI TUNGGAKAN. Klarifikasi sebelum proses pinjaman."
+    :"Tidak ada tunggakan tercatat pada database."
+   }
+  </div>
+ </div>`;
 }
 
-function renderCase(){
+/* =========================
+   CEK NIK ANGGOTA
+========================= */
 
- if(state.idx>=state.queue.length){
-  finishDay();
+$("searchBtn").onclick=()=>{
+ const nik=digits($("searchNik").value);
+
+ $("lookupResult").innerHTML="";
+
+ if(nik.length!==16){
+  notify("NIK harus terdiri dari 16 digit.");
   return;
  }
 
- const c=state.queue[state.idx];
+ const m=findMember(nik);
 
- state.case=c;
-
- $("caseNo").textContent=
-  "KASUS "+String(state.idx+1).padStart(3,"0");
-
- $("deadline").textContent=
-  `Antrean: ${state.idx+1} / ${state.queue.length}`;
-
- $("avatar").textContent=c.avatar;
- $("memberName").textContent=c.name;
-
- $("memberMeta").textContent=
-  `${c.member} • ${c.job} • ${c.city}`;
-
- $("memberStatus").textContent=c.status;
-
- $("caseType").textContent=
-  "Pengajuan pinjaman • "+c.history;
-
- const docs=[
-  [
-   "KARTU IDENTITAS",
-   `Nama: ${c.name}<br>
-   No. identitas: ${c.identity}<br>
-   Alamat: ${c.ktpAddress}`,
-   "ASLI"
-  ],
-  [
-   "FORMULIR ANGGOTA",
-   `Nama: ${c.formName}<br>
-   No. identitas: ${c.formId}<br>
-   No. anggota: ${c.member}<br>
-   Alamat: ${c.formAddress}`,
-   c.mismatch?"DATA BEDA":"DITERIMA"
-  ],
-  [
-   "BUKTI PENGHASILAN",
-   `Pekerjaan: ${c.job}<br>
-   Penghasilan: ${fmt(c.shownIncome)}<br>
-   Periode: Bulanan`,
-   "TERLAMPIR"
-  ],
-  [
-   "RIWAYAT PINJAMAN",
-   `Status: ${c.history}<br>
-   Pengajuan: ${fmt(c.loan)}<br>
-   Tenor: ${c.months} bulan`,
-   c.active?"ADA TUNGGAKAN":"TERCATAT"
-  ]
- ];
-
- $("docs").innerHTML=docs.map((d,i)=>`
-  <article class="doc">
-   <h4>${d[0]}</h4>
-   <p>${d[1]}</p>
-   <span class="stamp">${d[2]}</span>
-   <div class="doc-actions">
-    <button data-doc="${i}" class="selected">
-     TELAH DILIHAT
+ if(m){
+  $("lookupResult").innerHTML=
+   memberCard(m)+`
+   <div class="actions">
+    <button class="primary" id="toLoan">
+     LANJUT KE PENGAJUAN
     </button>
-    <button data-doc="${i}">
-     PERLU CEK
-    </button>
-   </div>
-  </article>
- `).join("");
+   </div>`;
 
- document.querySelectorAll(".doc-actions button")
- .forEach(b=>{
-  b.onclick=()=>{
-   b.parentElement.querySelectorAll("button")
-   .forEach(x=>x.classList.remove("selected"));
-
-   b.classList.add("selected");
+  $("toLoan").onclick=()=>{
+   $("loanNik").value=m.nik;
+   checkLoanMember();
+   go("loan");
   };
- });
 
- const ratio=Math.round(
-  c.installment/c.income*100
- );
+ }else{
+  $("lookupResult").innerHTML=`
+   <div class="notice">
+    NIK tidak ditemukan. Pemohon belum terdaftar sebagai anggota koperasi.
+   </div>
+   <button class="primary" id="toRegister">
+    DAFTARKAN ANGGOTA BARU
+   </button>`;
 
- const fields=[
-  ["Jumlah diminta",fmt(c.loan)],
-  ["Tenor",c.months+" bulan"],
-  ["Estimasi cicilan / bulan",fmt(c.installment)],
-  ["Penghasilan tercatat",fmt(c.income)],
-  ["Rasio cicilan",ratio+"%"],
-  ["Riwayat pembayaran",c.history]
- ];
+  $("toRegister").onclick=()=>{
+   $("regNik").value=nik;
+   go("register");
+  };
+ }
+};
 
- $("loanFields").innerHTML=fields.map(f=>`
-  <div class="field">
-   <label>${f[0]}</label>
-   <strong>${f[1]}</strong>
-  </div>
- `).join("");
+$("sampleBtn").onclick=()=>{
+ $("searchNik").value=game.members[0]?.nik||"";
+ $("searchBtn").click();
+};
 
- $("hint").className="notice";
+/* =========================
+   PENDAFTARAN ANGGOTA BARU
+========================= */
 
- $("hint").textContent=
-  "Periksa seluruh dokumen sebelum mengambil keputusan.";
+$("registerForm").onsubmit=e=>{
+ e.preventDefault();
 
- document.querySelectorAll(".audit")
- .forEach(x=>x.checked=false);
+ const nik=digits($("regNik").value);
 
- $("approveBtn").disabled=false;
- $("holdBtn").disabled=false;
- $("rejectBtn").disabled=false;
+ if(nik.length!==16){
+  notify("NIK wajib 16 digit.");
+  return;
+ }
 
- updateDayStats();
-}
+ if(findMember(nik)){
+  modal(
+   "NIK sudah terdaftar",
+   "Anggota dengan NIK ini sudah ada di database. Gunakan menu Cek NIK."
+  );
+  return;
+ }
 
-function updateDayStats(){
+ const saving=Number($("regSaving").value);
+ const income=Number($("regIncome").value);
 
- $("doneCount").textContent=
-  `${state.done} / ${state.queue.length}`;
+ if(saving<100000 || income<=0){
+  notify("Periksa nominal simpanan dan penghasilan.");
+  return;
+ }
 
- $("dayProgress").style.width=
-  (state.done/Math.max(1,state.queue.length)*100)+"%";
-
- $("accuracy").textContent=
-  state.total
-   ?Math.round(state.correct/state.total*100)+"%"
-   :"—";
-
- $("earned").textContent=fmt(state.dayEarn);
-}
-
-function reasonFor(c){
-
- const map={
-  clean:"Dokumen konsisten dan kemampuan bayar memenuhi batas simulasi.",
-  name:"Nama formulir berbeda dari identitas utama.",
-  id:"Nomor identitas tidak cocok.",
-  address:"Alamat formulir berbeda dan perlu klarifikasi.",
-  income:"Bukti penghasilan perlu dikonfirmasi.",
-  arrears:"Terdapat tunggakan aktif.",
-  forged:"Dokumen identitas memiliki tanda keaslian meragukan.",
-  overload:"Rasio cicilan melebihi batas simulasi."
+ const m={
+  nik,
+  name:$("regName").value.trim(),
+  birth:$("regBirth").value,
+  job:$("regJob").value,
+  address:$("regAddress").value.trim(),
+  phone:$("regPhone").value.trim(),
+  income,
+  saving,
+  id:"KSP-"+String(game.nextId++).padStart(4,"0"),
+  status:"AKTIF",
+  arrears:0,
+  loanBalance:0,
+  installment:0,
+  loanHistory:"ANGGOTA BARU"
  };
 
- return map[c.issue];
+ game.members.push(m);
+ game.cash+=saving;
+
+ game.activity.unshift(
+  `Anggota baru terdaftar: ${m.name} (${m.id}).`
+ );
+
+ persist();
+ renderStats();
+ renderDatabase();
+
+ $("registerResult").innerHTML=`
+  <div class="notice good">
+   Pendaftaran berhasil! ID anggota:
+   <b>${m.id}</b>.
+   NIK sekarang sudah tercatat dalam database.
+  </div>
+  ${memberCard(m)}
+  <button class="primary" id="registeredLoan">
+   LANJUT KE PENGAJUAN
+  </button>`;
+
+ $("registeredLoan").onclick=()=>{
+  $("loanNik").value=m.nik;
+  checkLoanMember();
+  go("loan");
+ };
+
+ e.target.reset();
+ $("regSaving").value=100000;
+
+ notify("Anggota berhasil didaftarkan.");
+};
+
+/* =========================
+   PEMERIKSAAN PINJAMAN
+========================= */
+
+function checkLoanMember(){
+ const nik=digits($("loanNik").value);
+
+ selectedLoanMember=null;
+ $("loanFormWrap").classList.add("hidden");
+
+ if(nik.length!==16){
+  $("loanMember").innerHTML=`
+   <div class="notice bad">
+    Masukkan NIK 16 digit terlebih dahulu.
+   </div>`;
+  return;
+ }
+
+ const m=findMember(nik);
+
+ if(!m){
+  $("loanMember").innerHTML=`
+   <div class="notice bad">
+    NIK tidak ditemukan. Daftarkan pemohon melalui menu Daftar Anggota terlebih dahulu.
+   </div>`;
+  return;
+ }
+
+ selectedLoanMember=m;
+ $("loanMember").innerHTML=memberCard(m);
+
+ if(m.status!=="AKTIF"){
+  $("loanMember").innerHTML+=`
+   <div class="notice bad">
+    Status anggota tidak aktif. Periksa status keanggotaan sebelum melanjutkan.
+   </div>`;
+  return;
+ }
+
+ $("loanFormWrap").classList.remove("hidden");
+ updateLoanAnalysis();
 }
 
-function decision(action){
+$("loanCheck").onclick=checkLoanMember;
+$("loanAmount").oninput=updateLoanAnalysis;
+$("loanMonths").onchange=updateLoanAnalysis;
 
- const c=state.case;
+function updateLoanAnalysis(){
+ const m=selectedLoanMember;
+ if(!m)return;
 
- if(!c)return;
+ const amount=Number($("loanAmount").value)||0;
+ const months=Number($("loanMonths").value)||12;
 
- const expected=expectedDecision(c);
- const right=action===expected;
+ const monthly=Math.ceil(amount/months*1.12);
+ const ratio=m.income?monthly/m.income*100:100;
 
- const checks=[
-  ...document.querySelectorAll(".audit:checked")
- ].length;
+ const canPay=ratio<=30;
+ const warning=m.arrears>0;
 
- const penalty=checks<3;
+ $("loanAnalysis").className=
+  "notice "+(warning?"bad":canPay?"good":"warn");
 
- let reward=right?150000:0;
+ $("loanAnalysis").innerHTML=`
+  Estimasi cicilan:
+  <b>${money(monthly)}/bulan</b><br>
 
- if(right&&checks>=4){
-  reward+=50000;
+  Rasio cicilan terhadap penghasilan:
+  <b>${ratio.toFixed(1)}%</b><br>
+
+  Tunggakan terdata:
+  <b>${money(m.arrears)}</b><br>
+
+  ${warning
+   ?"Ada tunggakan aktif: pengajuan perlu ditunda sampai diklarifikasi."
+   :canPay
+    ?"Rasio berada pada batas aman simulasi."
+    :"Rasio di atas 30%: perlu pemeriksaan kemampuan bayar lebih lanjut."
+  }
+ `;
+}
+
+/* =========================
+   KEPUTUSAN PENGAJUAN
+========================= */
+
+function decideLoan(action){
+ const m=selectedLoanMember;
+
+ if(!m)return;
+
+ if(m.status!=="AKTIF"){
+  notify("Keanggotaan tidak aktif.");
+  return;
  }
 
- if(!right){
-  state.rep=Math.max(0,state.rep-7);
-  state.cash=Math.max(0,state.cash-150000);
- }else{
-  state.rep=Math.min(100,state.rep+2);
+ const amount=Number($("loanAmount").value)||0;
+ const months=Number($("loanMonths").value)||12;
+
+ if(amount<100000){
+  notify("Masukkan jumlah pinjaman yang valid.");
+  return;
  }
 
- if(action==="approve"&&right){
-  state.cash-=Math.min(c.loan,state.cash);
+ const monthly=Math.ceil(amount/months*1.12);
+ const ratio=monthly/m.income*100;
+
+ let expected="approve";
+
+ if(m.arrears>0){
+  expected="hold";
+ }else if(ratio>40){
+  expected="reject";
+ }else if(ratio>30){
+  expected="hold";
+ }else if(amount>game.cash){
+  expected="hold";
  }
 
- if(action==="hold"&&right){
-  reward+=25000;
- }
+ const correct=action===expected;
 
- if(penalty){
-  state.rep=Math.max(0,state.rep-2);
-  reward=Math.max(0,reward-25000);
- }
-
- state.wallet+=reward;
- state.dayEarn+=reward;
-
- state.total++;
- state.done++;
-
- if(right)state.correct++;
-
- const label={
+ const labels={
   approve:"DISETUJUI",
   hold:"DITUNDA",
   reject:"DITOLAK"
- }[action];
-
- const log={
-  name:c.name,
-  action:label,
-  right,
-  day:state.day,
-  reason:reasonFor(c)
  };
 
- state.history.unshift(log);
-
- $("caseLog").innerHTML=
-  state.history.slice(0,7).map(x=>`
-   <div class="logitem ${x.right?"good":"bad"}">
-    <b>HARI ${x.day} • ${x.name}</b><br>
-    ${x.action} —
-    ${x.right?"Keputusan tepat":"Keputusan kurang tepat"}
-    <br>
-    <span class="muted">${x.reason}</span>
-   </div>
-  `).join("");
-
- $("hint").className=
-  "notice "+(right?"good":"bad");
-
- $("hint").textContent=
-  (right?"✓ Keputusan sesuai SOP. ":"✕ Keputusan kurang tepat. ")+
-  reasonFor(c)+
-  (penalty?" Checklist belum lengkap.":"");
-
- updateDayStats();
- renderAll();
- save();
-
- $("approveBtn").disabled=true;
- $("holdBtn").disabled=true;
- $("rejectBtn").disabled=true;
-
- setTimeout(()=>{
-  state.idx++;
-  renderCase();
-  save();
- },1500);
-}
-
-function finishDay(){
-
- const accuracy=state.done
-  ?Math.round(state.correct/state.done*100)
-  :0;
-
- const base=250000+accuracy*5000;
-
- state.wallet+=base;
- state.dayEarn+=base;
-
- const promotion=
-  state.day%3===0&&
-  state.rank<5&&
-  state.rep>=55;
-
- if(promotion)state.rank++;
-
- $("modalTitle").textContent=
-  `HARI ${state.day} SELESAI`;
-
- $("modalBody").innerHTML=`
-  <p>Kerja bagus. Laporan harian sudah diserahkan.</p>
-
-  <div class="fieldgrid">
-   <div class="field">
-    <label>Kasus diperiksa</label>
-    <strong>${state.done}</strong>
-   </div>
-
-   <div class="field">
-    <label>Akurasi</label>
-    <strong>${accuracy}%</strong>
-   </div>
-
-   <div class="field">
-    <label>Bonus hari kerja</label>
-    <strong>${fmt(base)}</strong>
-   </div>
-
-   <div class="field">
-    <label>Total saldo petugas</label>
-    <strong>${fmt(state.wallet)}</strong>
-   </div>
-  </div>
-
-  ${promotion
-   ?`<div class="notice good">
-      PROMOSI! Jabatan baru: ${ranks[state.rank]}.
-     </div>`
-   :""}
-
-  <p class="tiny muted">
-   Reputasi: ${state.rep}/100.
-  </p>
- `;
-
- $("modalBtn").textContent=
-  "MULAI HARI BERIKUTNYA";
-
- $("modal").style.display="grid";
-
- save();
-}
-
-function fmtShort(n){
-
- return n>=1000000
-  ?"Rp "+(n/1000000).toFixed(1).replace(".",",")+" jt"
-  :fmt(n);
-}
-
-function renderAll(){
-
- $("dayStat").textContent=state.day;
- $("cashStat").textContent=fmtShort(state.cash);
- $("repStat").textContent=state.rep;
- $("walletStat").textContent=fmtShort(state.wallet);
-
- $("dashCash").textContent=fmt(state.cash);
- $("dashRep").textContent=state.rep+" / 100";
- $("dashMembers").textContent=state.total;
-
- $("dashHistory").innerHTML=
-  state.history.length
-   ?state.history.slice(0,20).map(x=>`
-    <div class="logitem ${x.right?"good":"bad"}">
-     Hari ${x.day} • ${x.name} — ${x.action}
-     • ${x.right?"Tepat":"Keliru"}
-    </div>
-   `).join("")
-   :"<p class='muted tiny'>Belum ada aktivitas.</p>";
-
- $("rankTag").textContent=
-  ranks[state.rank].toUpperCase();
-
- $("storyTitle").textContent=
-  state.day===1
-   ?"Hari Pertama"
-   :state.day<4
-    ?"Membangun Kepercayaan"
-    :state.day<8
-     ?"Kasus Mulai Rumit"
-     :"Tanggung Jawab Lebih Besar";
-
- $("storyText").textContent=
-  state.day===1
-   ?"Hari pertamamu di Koperasi Sejahtera Bersama."
-   :"Kamu dipercaya menangani kasus yang lebih kompleks.";
-
- $("careerList").innerHTML=
-  ranks.map((r,i)=>`
-   <div class="check">
-    <span>${i<=state.rank?"▣":"▢"}</span>
-    <div>
-     <b>${r}</b>
-     <div class="tiny muted">
-      ${i===0
-       ?"Mulai karier"
-       :`Capai hari ${i*3+1} dan reputasi minimal 55`}
-     </div>
-    </div>
-   </div>
-  `).join("");
-
- $("upgradeList").innerHTML=
-  upgrades.map(u=>`
-   <div class="menu-card">
-    <b>${u.name}</b>
-    <p class="tiny">${u.desc}</p>
-    <p><strong>${fmt(u.cost)}</strong></p>
-
-    ${state.upgrades[u.id]
-     ?'<span class="tag good">TERPASANG</span>'
-     :`<button data-upgrade="${u.id}"
-       ${state.cash<u.cost?"disabled":""}>
-       BELI UPGRADE
-      </button>`}
-   </div>
-  `).join("");
-
- document.querySelectorAll("[data-upgrade]")
- .forEach(b=>{
-  b.onclick=()=>buyUpgrade(b.dataset.upgrade);
+ game.loans.unshift({
+  memberId:m.id,
+  name:m.name,
+  amount,
+  months,
+  monthly,
+  action:labels[action],
+  day:game.day,
+  correct
  });
 
- updateDayStats();
-}
+ if(correct){
+  game.rep=Math.min(100,game.rep+2);
+  game.wallet+=100000;
 
-function buyUpgrade(id){
-
- const u=upgrades.find(x=>x.id===id);
-
- if(!u||state.upgrades[id]||state.cash<u.cost){
-  return;
- }
-
- state.cash-=u.cost;
- state.upgrades[id]=true;
-
- toast(u.name+" berhasil dibeli!");
-
- renderAll();
- save();
-}
-
-$("startBtn").onclick=()=>{
- if(!state.started){
-  startDay();
- }else{
-  showScreen("desk");
-  renderCase();
- }
-};
-
-document.querySelectorAll(".nav button")
-.forEach(b=>{
- b.onclick=()=>{
-  if(!state.started&&b.dataset.screen!=="rules"){
-   toast("Mulai bertugas terlebih dahulu.");
-   return;
+  if(action==="approve"){
+   game.cash-=amount;
+   m.loanBalance+=amount;
+   m.installment+=monthly;
+   m.loanHistory="PINJAMAN AKTIF";
   }
 
-  showScreen(b.dataset.screen);
-  renderAll();
- };
-});
+  game.activity.unshift(
+   `${labels[action]}: ${m.name} • ${money(amount)}.`
+  );
 
-$("approveBtn").onclick=()=>decision("approve");
-$("holdBtn").onclick=()=>decision("hold");
-$("rejectBtn").onclick=()=>decision("reject");
+  modal(
+   "Keputusan tepat",
+   `Pengajuan ${m.name} berhasil diproses dengan keputusan ${labels[action]}. Bonus petugas Rp100.000.`
+  );
 
-$("supervisorBtn").onclick=()=>{
+ }else{
+  game.rep=Math.max(0,game.rep-6);
 
- const tips=[
-  "Cek silang data formulir dengan identitas utama.",
-  "Rasio cicilan dihitung dari cicilan bulanan dibagi penghasilan.",
-  "Tunggakan aktif harus diklarifikasi.",
-  "Jika dokumen meragukan, jangan langsung menyetujui.",
-  "Checklist membantu menjaga pemeriksaan tetap disiplin."
- ];
+  game.activity.unshift(
+   `Keputusan perlu evaluasi: ${m.name} • ${labels[action]}.`
+  );
 
- $("supervisorText").textContent=
-  "“"+rand(tips)+"”";
-};
+  modal(
+   "Keputusan perlu evaluasi",
+   `Menurut data simulasi, keputusan yang sesuai adalah ${labels[expected]}. Periksa tunggakan, rasio cicilan, dan kas koperasi.`
+  );
+ }
 
-$("modalBtn").onclick=()=>{
- $("modal").style.display="none";
-
- state.day++;
-
- startDay();
-};
-
-load();
-renderAll();
-
-if(state.started){
- $("startBtn").textContent="▶ LANJUTKAN BERTUGAS";
- showScreen("start");
+ persist();
+ renderStats();
+ renderDatabase();
+ renderOffice();
 }
 
-})();
-</script>
+$("approveLoan").onclick=()=>decideLoan("approve");
+$("holdLoan").onclick=()=>decideLoan("hold");
+$("rejectLoan").onclick=()=>decideLoan("reject");
 
+/* =========================
+   DATABASE ANGGOTA
+========================= */
+
+function renderDatabase(filter=""){
+ const q=filter.toLowerCase();
+
+ const members=game.members.filter(m=>
+  m.name.toLowerCase().includes(q)||
+  m.nik.includes(q)||
+  m.id.toLowerCase().includes(q)
+ );
+
+ $("memberCount").textContent=
+  game.members.length+" ANGGOTA";
+
+ $("dbRows").innerHTML=members.map(m=>`
+  <tr>
+   <td>${escapeHtml(m.id)}</td>
+   <td>${escapeHtml(m.name)}</td>
+   <td>${escapeHtml(m.nik)}</td>
+   <td>${m.status}</td>
+   <td style="color:${m.arrears?"var(--red)":"var(--lime)"}">
+    ${money(m.arrears)}
+   </td>
+  </tr>
+ `).join("")||`
+  <tr><td colspan="5">Data tidak ditemukan.</td></tr>
+ `;
+
+ document.querySelectorAll("#dbRows tr").forEach((tr,i)=>{
+  tr.style.cursor="pointer";
+
+  tr.onclick=()=>{
+   const m=members[i];
+   if(m){
+    $("dbDetail").innerHTML=memberCard(m);
+   }
+  };
+ });
+}
+
+$("dbFilter").oninput=()=>{
+ renderDatabase($("dbFilter").value);
+};
+
+/* =========================
+   KANTOR DAN RIWAYAT
+========================= */
+
+function renderOffice(){
+ $("officeCash").textContent=money(game.cash);
+ $("officeRep").textContent=game.rep+"/100";
+ $("officeMembers").textContent=game.members.length;
+ $("officeLoans").textContent=game.loans.length;
+
+ $("activity").innerHTML=
+  game.activity.slice(0,12).map(x=>`
+   <div class="listitem">${escapeHtml(x)}</div>
+  `).join("")||
+  '<div class="muted tiny">Belum ada aktivitas.</div>';
+}
+
+/* =========================
+   RESET GAME
+========================= */
+
+$("resetBtn").onclick=()=>{
+ if(confirm("Hapus seluruh progres dan mulai ulang game?")){
+  localStorage.removeItem("koperasiCheckDB");
+  location.reload();
+ }
+};
+
+/* =========================
+   NAVIGASI DAN START
+========================= */
+
+document.querySelectorAll("nav button").forEach(b=>{
+ b.onclick=()=>go(b.dataset.page);
+});
+
+load();
+renderStats();
+renderDatabase();
+renderOffice();
+
+</script>
 </body>
 </html>
